@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz ENEM - Preparatório</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #1a2a6c;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* Página Inicial */
+        #home-page {
+            display: block;
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .subject-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a2a6c;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .subject-btn:hover {
+            transform: translateY(-5px);
+            border-color: #1a2a6c;
+            box-shadow: 0 8px 15px rgba(26, 42, 108, 0.2);
+        }
+
+        .subject-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Quiz */
+        #quiz-page {
+            display: none;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: #1a2a6c;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #222;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #1a2a6c;
+            background: #e0e7ff;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.wrong {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-primary {
+            background: #1a2a6c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f1a4a;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* Resultados */
+        #result-page {
+            display: none;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .result-header h2 {
+            color: #1a2a6c;
+            font-size: 2rem;
+        }
+
+        .chart-container {
+            max-width: 300px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .result-stats span {
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .stat-correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stat-wrong {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .explanation {
+            background: #f1f3f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #1a2a6c;
+        }
+
+        .explanation h4 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+
+        .explanation p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .question-review {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .question-review .q {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .question-review .answer {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .answer .correct-answer {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .answer .wrong-answer {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        /* Responsivo */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .subject-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .nav-buttons {
+                flex-wrap: wrap;
+            }
+            .btn {
+                flex: 1;
+                min-width: 100px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Página Inicial -->
+    <div id="home-page">
+        <h1>📚 Quiz ENEM</h1>
+        <p class="subtitle">Escolha uma disciplina para iniciar 10 questões</p>
+        <div class="subject-grid" id="subject-grid">
+            <!-- Matérias serão inseridas via JS -->
+        </div>
+    </div>
+
+    <!-- Página do Quiz -->
+    <div id="quiz-page">
+        <div class="progress">
+            <span class="progress-text" id="question-counter">Questão 1 de 10</span>
+            <span class="progress-text" id="subject-display">Matéria</span>
+        </div>
+        <div id="question-container">
+            <div class="question-text" id="question-text">Carregando questão...</div>
+            <div class="options" id="options-container"></div>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn" id="prev-btn" disabled>◀ Anterior</button>
+            <button class="btn btn-primary" id="next-btn">Próxima ▶</button>
+        </div>
+    </div>
+
+    <!-- Página de Resultados -->
+    <div id="result-page">
+        <div class="result-header">
+            <h2>📊 Resultados</h2>
+            <p class="subtitle">Desempenho na bateria de questões</p>
+        </div>
+        <div class="chart-container">
+            <canvas id="result-chart" width="300" height="300"></canvas>
+        </div>
+        <div class="result-stats">
+            <span class="stat-correct" id="correct-count">Acertos: 0</span>
+            <span class="stat-wrong" id="wrong-count">Erros: 0</span>
+        </div>
+        <div id="explanations-container">
+            <!-- Explicações serão inseridas via JS -->
+        </div>
+        <button class="btn btn-success" id="back-home-btn" style="width: 100%; margin-top: 20px;">
+            🏠 Voltar para página inicial
+        </button>
+    </div>
+</div>
+
+<script>
+    // ========== DADOS ==========
+    const questionsData = {
+        matematica: [
+            {
+                question: "Qual é a raiz da equação 2x + 6 = 0?",
+                options: ["-3", "3", "-2", "2"],
+                correct: 0,
+                explanation: "Resolvendo: 2x = -6 → x = -3."
+            },
+            {
+                question: "Qual a área de um círculo de raio 5 cm? (use π = 3,14)",
+                options: ["78,5 cm²", "31,4 cm²", "157 cm²", "62,8 cm²"],
+                correct: 0,
+                explanation: "Área = π*r² = 3,14 * 25 = 78,5 cm²."
+            },
+            {
+                question: "O valor de 2³ + 3² é:",
+                options: ["17", "15", "13", "11"],
+                correct: 0,
+                explanation: "2³=8, 3²=9, 8+9=17."
+            },
+            {
+                question: "Qual a probabilidade de sair cara em uma moeda honesta?",
+                options: ["1/2", "1/3", "1/4", "2/3"],
+                correct: 0,
+                explanation: "Moeda honesta tem 2 faces, 1 cara → 1/2."
+            },
+            {
+                question: "Se f(x) = 3x - 2, qual o valor de f(4)?",
+                options: ["10", "12", "14", "8"],
+                correct: 0,
+                explanation: "f(4) = 3*4 - 2 = 12 - 2 = 10."
+            },
+            {
+                question: "Qual é a média de 8, 10, 12, 14?",
+                options: ["11", "10", "12", "13"],
+                correct: 0,
+                explanation: "Soma = 44, dividido por 4 = 11."
+            },
+            {
+                question: "O valor de √(81) é:",
+                options: ["9", "8", "7", "6"],
+                correct: 0,
+                explanation: "√81 = 9."
+            },
+            {
+                question: "Qual o juros simples de R$ 200 a 5% ao mês por 3 meses?",
+                options: ["R$ 30", "R$ 20", "R$ 15", "R$ 25"],
+                correct: 0,
+                explanation: "J = C*i*t = 200*0,05*3 = R$30."
+            },
+            {
+                question: "Se x + y = 10 e x - y = 2, qual o valor de x?",
+                options: ["6", "4", "8", "5"],
+                correct: 0,
+                explanation: "Somando as equações: 2x=12 → x=6."
+            },
+            {
+                question: "Qual a área de um triângulo com base 6cm e altura 8cm?",
+                options: ["24 cm²", "48 cm²", "12 cm²", "36 cm²"],
+                correct: 0,
+                explanation: "Área = (base*altura)/2 = 6*8/2 = 24 cm²."
+            }
+        ],
+        portugues: [
+            {
+                question: "Qual a classe gramatical da palavra 'felizmente'?",
+                options: ["Advérbio", "Adjetivo", "Substantivo", "Verbo"],
+                correct: 0,
+                explanation: "'Felizmente' é um advérbio de modo."
+            },
+            {
+                question: "Em 'O menino comprou um livro', qual é o sujeito?",
+                options: ["O menino", "comprou", "um livro", "menino"],
+                correct: 0,
+                explanation: "Sujeito: 'O menino' (quem pratica a ação)."
+            },
+            {
+                question: "Qual é o plural de 'cidadão'?",
+                options: ["cidadãos", "cidadões", "cidadãs", "cidadãos"],
+                correct: 0,
+                explanation: "Plural de cidadão é cidadãos."
+            },
+            {
+                question: "Assinale a opção com erro de concordância:",
+                options: ["As crianças brincam.", "Os meninos chegou.", "Elas estão felizes.", "Nós vamos."],
+                correct: 1,
+                explanation: "'Os meninos chegou' — deveria ser 'chegaram'."
+            },
+            {
+                question: "O que é um pronome relativo?",
+                options: ["Substitui um termo anterior.", "Indica posse.", "Modifica o verbo.", "Indica lugar."],
+                correct: 0,
+                explanation: "Pronome relativo substitui um termo anterior (que, quem, cujo...)."
+            },
+            {
+                question: "Qual a figura de linguagem em 'O tempo é um rio que corre'?",
+                options: ["Metáfora", "Comparação", "Personificação", "Hipérbole"],
+                correct: 0,
+                explanation: "É uma metáfora (comparação implícita)."
+            },
+            {
+                question: "Em 'Fizemos uma boa ação', qual o objeto direto?",
+                options: ["uma boa ação", "Fizemos", "ação", "boa"],
+                correct: 0,
+                explanation: "Objeto direto: 'uma boa ação' (completa o verbo)."
+            },
+            {
+                question: "Qual a sílaba tônica de 'pássaro'?",
+                options: ["pás", "sa", "ro", "pássaro"],
+                correct: 0,
+                explanation: "Pássaro é proparoxítona, tônica em 'pás'."
+            },
+            {
+                question: "Assinale a frase correta:",
+                options: ["Eu vou assistir o filme.", "Eu vou assistir ao filme.", "Eu vou assistir filme.", "Eu vou assistir a filme."],
+                correct: 1,
+                explanation: "O verbo assistir (no sentido de ver) exige preposição 'a'."
+            },
+            {
+                question: "O que é um período composto?",
+                options: ["Mais de uma oração.", "Uma oração apenas.", "Sem verbo.", "Com sujeito oculto."],
+                correct: 0,
+                explanation: "Período composto tem mais de uma oração."
+            }
+        ],
+        biologia: [
+            {
+                question: "Qual organela é responsável pela respiração celular?",
+                options: ["Mitocôndria", "Ribossomo", "Complexo de Golgi", "Retículo endoplasmático"],
+                correct: 0,
+                explanation: "A mitocôndria é a organela da respiração celular."
+            },
+            {
+                question: "O DNA é composto por:",
+                options: ["Nucleotídeos", "Aminoácidos", "Lipídios", "Carboidratos"],
+                correct: 0,
+                explanation: "DNA é formado por nucleotídeos."
+            },
+            {
+                question: "Qual o principal gás do efeito estufa?",
+                options: ["CO₂", "O₂", "N₂", "H₂"],
+                correct: 0,
+                explanation: "CO₂ (dióxido de carbono) é o principal gás do efeito estufa."
+            },
+            {
+                question: "O que é uma célula procarionte?",
+                options: ["Sem núcleo definido.", "Com núcleo definido.", "Com parede celular.", "Sem membrana."],
+                correct: 0,
+                explanation: "Procariontes não possuem núcleo definido."
+            },
+            {
+                question: "Qual a função da clorofila?",
+                options: ["Absorver luz.", "Liberar O₂.", "Fotossíntese.", "Todas as anteriores."],
+                correct: 3,
+                explanation: "Clorofila absorve luz, libera O₂ e participa da fotossíntese."
+            },
+            {
+                question: "Onde ocorre a síntese de proteínas?",
+                options: ["Ribossomos", "Mitocôndria", "Núcleo", "Lisossomos"],
+                correct: 0,
+                explanation: "A síntese de proteínas ocorre nos ribossomos."
+            },
+            {
+                question: "Qual é a unidade básica dos seres vivos?",
+                options: ["Célula", "Tecido", "Órgão", "Sistema"],
+                correct: 0,
+                explanation: "A célula é a unidade básica dos seres vivos."
+            },
+            {
+                question: "O que é homeostase?",
+                options: ["Equilíbrio interno.", "Doença.", "Processo de reprodução.", "Crescimento."],
+                correct: 0,
+                explanation: "Homeostase é a manutenção do equilíbrio interno do organismo."
+            },
+            {
+                question: "Qual tipo de reprodução ocorre sem gametas?",
+                options: ["Assexuada", "Sexuada", "Fecundação", "Partenogênese"],
+                correct: 0,
+                explanation: "Reprodução assexuada não envolve gametas."
+            },
+            {
+                question: "O que é um ecossistema?",
+                options: ["Comunidade + ambiente.", "Apenas animais.", "Apenas plantas.", "Apenas o solo."],
+                correct: 0,
+                explanation: "Ecossistema é a interação entre seres vivos e o ambiente."
+            }
+        ],
+        fisica: [
+            {
+                question: "Qual a unidade de força no SI?",
+                options: ["Newton", "Joule", "Watt", "Pascal"],
+                correct: 0,
+                explanation: "A unidade de força no SI é o Newton (N)."
+            },
+            {
+                question: "A lei da gravitação universal é de:",
+                options: ["Newton", "Einstein", "Galileu", "Kepler"],
+                correct: 0,
+                explanation: "Isaac Newton formulou a lei da gravitação universal."
+            },
+            {
+                question: "Qual a velocidade da luz no vácuo?",
+                options: ["3×10⁸ m/s", "3×10⁶ m/s", "3×10¹⁰ m/s", "3×10⁵ m/s"],
+                correct: 0,
+                explanation: "A velocidade da luz no vácuo é aproximadamente 3×10⁸ m/s."
+            },
+            {
+                question: "O que mede a potência elétrica?",
+                options: ["Watts", "Volts", "Amperes", "Ohms"],
+                correct: 0,
+                explanation: "Potência elétrica é medida em Watts (W)."
+            },
+            {
+                question: "Qual a fórmula da energia cinética?",
+                options: ["mv²/2", "mgh", "mv", "ma"],
+                correct: 0,
+                explanation: "Energia cinética = (1/2)mv²."
+            },
+            {
+                question: "Qual é a aceleração da gravidade na Terra?",
+                options: ["9,8 m/s²", "10 m/s²", "9,8 m/s", "10 m/s"],
+                correct: 0,
+                explanation: "A aceleração da gravidade é aproximadamente 9,8 m/s²."
+            },
+            {
+                question: "O que é um átomo?",
+                options: ["Menor parte de um elemento.", "Molécula.", "Íon.", "Próton."],
+                correct: 0,
+                explanation: "Átomo é a menor partícula que caracteriza um elemento químico."
+            },
+            {
+                question: "Qual a lei de Ohm?",
+                options: ["V = R·I", "P = V·I", "E = mc²", "F = m·a"],
+                correct: 0,
+                explanation: "Lei de Ohm: V = R·I (tensão = resistência × corrente)."
+            },
+            {
+                question: "O que é um fenômeno físico?",
+                options: ["Transformação sem mudança de composição.", "Transformação química.", "Reação nuclear.", "Combustão."],
+                correct: 0,
+                explanation: "Fenômeno físico: não altera a composição da matéria."
+            },
+            {
+                question: "Qual a unidade de pressão no SI?",
+                options: ["Pascal", "Newton", "Joule", "Watt"],
+                correct: 0,
+                explanation: "Pressão é medida em Pascal (Pa) no SI."
+            }
+        ]
+    };
+
+    // ========== ESTADO GLOBAL ==========
+    let currentSubject = '';
+    let questions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let totalQuestions = 10;
+
+    // ========== DOM ==========
+    const homePage = document.getElementById('home-page');
+    const quizPage = document.getElementById('quiz-page');
+    const resultPage = document.getElementById('result-page');
+    const subjectGrid = document.getElementById('subject-grid');
+    const questionCounter = document.getElementById('question-counter');
+    const subjectDisplay = document.getElementById('subject-display');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const backHomeBtn = document.getElementById('back-home-btn');
+    const correctCountSpan = document.getElementById('correct-count');
+    const wrongCountSpan = document.getElementById('wrong-count');
+    const explanationsContainer = document.getElementById('explanations-container');
+    const chartCanvas = document.getElementById('result-chart');
+
+    // ========== INICIALIZAÇÃO ==========
+    function initHome() {
+        homePage.style.display = 'block';
+        quizPage.style.display = 'none';
+        resultPage.style.display = 'none';
+        // Preencher grid de matérias
+        subjectGrid.innerHTML = '';
+        const subjects = Object.keys(questionsData);
+        subjects.forEach(sub => {
+            const btn = document.createElement('button');
+            btn.className = 'subject-btn';
+            btn.textContent = sub.charAt(0).toUpperCase() + sub.slice(1);
+            btn.addEventListener('click', () => startQuiz(sub));
+            subjectGrid.appendChild(btn);
+        });
+    }
+
+    // ========== INICIAR QUIZ ==========
+    function startQuiz(subject) {
+        currentSubject = subject;
+        questions = questionsData[subject];
+        userAnswers = new Array(questions.length).fill(null);
+        currentIndex = 0;
+        homePage.style.display = 'none';
+        quizPage.style.display = 'block';
+        resultPage.style.display = 'none';
+        subjectDisplay.textContent = subject.charAt(0).toUpperCase() + subject.slice(1);
+        renderQuestion();
+    }
+
+    // ========== RENDERIZAR QUESTÃO ==========
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        questionCounter.textContent = `Questão ${currentIndex+1} de ${questions.length}`;
+        questionText.textContent = q.question;
+        optionsContainer.innerHTML = '';
+
+        const selected = userAnswers[currentIndex];
+
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            if (selected !== null && selected === idx) {
+                div.classList.add('selected');
+            }
+            div.textContent = `${String.fromCharCode(65+idx)}) ${opt}`;
+            div.addEventListener('click', () => selectOption(idx));
+            optionsContainer.appendChild(div);
+        });
+
+        // Atualizar botões
+        prevBtn.disabled = currentIndex === 0;
+        if (currentIndex === questions.length - 1) {
+            nextBtn.textContent = 'Ver Resultados';
+        } else {
+            nextBtn.textContent = 'Próxima ▶';
+        }
+        // Se já respondeu, mostra feedback? Não, só marca.
+    }
+
+    // ========== SELECIONAR OPÇÃO ==========
+    function selectOption(index) {
+        userAnswers[currentIndex] = index;
+        // Atualiza visual
+        const options = optionsContainer.querySelectorAll('.option');
+        options.forEach((opt, i) => {
+            opt.classList.remove('selected');
+            if (i === index) {
+                opt.classList.add('selected');
+            }
+        });
+    }
+
+    // ========== NAVEGAÇÃO ==========
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        // Verifica se respondeu
+        if (userAnswers[currentIndex] === null) {
+            alert('Por favor, selecione uma opção antes de continuar.');
+            return;
+        }
+
+        if (currentIndex === questions.length - 1) {
+            // Mostrar resultados
+            showResults();
+        } else {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    // ========== RESULTADOS ==========
+    function showResults() {
+        quizPage.style.display = 'none';
+        resultPage.style.display = 'block';
+
+        let correct = 0;
+        let wrong = 0;
+        explanationsContainer.innerHTML = '';
+
+        questions.forEach((q, idx) => {
+            const userAns = userAnswers[idx];
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) correct++;
+            else wrong++;
+
+            // Explicação
+            const div = document.createElement('div');
+            div.className = 'question-review';
+            div.innerHTML = `
+                <div class="q">${idx+1}. ${q.question}</div>
+                <div class="answer">
+                    Sua resposta: ${userAns !== null ? q.options[userAns] : 'Não respondida'}
+                    ${isCorrect ? ' ✅' : ' ❌'}
+                    <br>
+                    <span class="${isCorrect ? 'correct-answer' : 'wrong-answer'}">
+                        Resposta correta: ${q.options[q.correct]}
+                    </span>
+                </div>
+            `;
+            // Explicação curta
+            const expDiv = document.createElement('div');
+            expDiv.style.marginTop = '5px';
+            expDiv.style.fontSize = '0.95rem';
+            expDiv.style.color = '#444';
+            expDiv.innerHTML = `<strong>Explicação:</strong> ${q.explanation}`;
+            div.appendChild(expDiv);
+            explanationsContainer.appendChild(div);
+        });
+
+        correctCountSpan.textContent = `Acertos: ${correct}`;
+        wrongCountSpan.textContent = `Erros: ${wrong}`;
+
+        // Gráfico de pizza (Chart.js via canvas)
+        drawChart(correct, wrong);
+    }
+
+    // ========== GRÁFICO DE PIZZA ==========
+    function drawChart(correct, wrong) {
+        // Verifica se Chart.js está disponível, se não, carrega
+        if (typeof Chart === 'undefined') {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js';
+            script.onload = () => {
+                createChart(correct, wrong);
+            };
+            document.head.appendChild(script);
+        } else {
+            createChart(correct, wrong);
+        }
+    }
+
+    function createChart(correct, wrong) {
+        const ctx = chartCanvas.getContext('2d');
+        // Destroi gráfico anterior se existir
+        if (window.myChart) {
+            window.myChart.destroy();
+        }
+        window.myChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Acertos', 'Erros'],
+                datasets: [{
+                    data: [correct, wrong],
+                    backgroundColor: ['#28a745', '#dc3545'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    // ========== VOLTAR HOME ==========
+    function goHome() {
+        homePage.style.display = 'block';
+        quizPage.style.display = 'none';
+        resultPage.style.display = 'none';
+        // Reset
+        currentSubject = '';
+        questions = [];
+        userAnswers = [];
+        currentIndex = 0;
+        if (window.myChart) {
+            window.myChart.destroy();
+        }
+    }
+
+    // ========== EVENTOS ==========
+    prevBtn.addEventListener('click', prevQuestion);
+    nextBtn.addEventListener('click', nextQuestion);
+    backHomeBtn.addEventListener('click', goHome);
+
+    // ========== INICIALIZAR ==========
+    initHome();
+
+    // Carrega Chart.js se necessário (para garantir)
+    if (typeof Chart === 'undefined') {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js';
+        document.head.appendChild(script);
+    }
+</script>
+
+</body>
+</html>
